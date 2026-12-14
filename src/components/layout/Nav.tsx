@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { navItems, site } from "../../data/site";
 import { useActiveSection } from "../../hooks/useActiveSection";
 import { useTheme } from "../../hooks/useTheme";
@@ -9,8 +9,11 @@ export function Nav() {
   const active = useActiveSection(sectionIds);
   const { theme, toggle } = useTheme();
   const [menuOpen, setMenuOpen] = useState(false);
+  const openButtonRef = useRef<HTMLButtonElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
 
-  /* Close the sheet on Escape, and never leave it open behind a desktop layout. */
+  /* Close the sheet on Escape, and never leave it open behind a desktop layout.
+     Focus moves into the sheet on open and back to the trigger on close. */
   useEffect(() => {
     if (!menuOpen) return;
 
@@ -23,11 +26,14 @@ export function Nav() {
     window.addEventListener("keydown", onKeyDown);
     desktop.addEventListener("change", onBreakpoint);
     document.body.style.overflow = "hidden";
+    closeButtonRef.current?.focus();
 
+    const openButton = openButtonRef.current;
     return () => {
       window.removeEventListener("keydown", onKeyDown);
       desktop.removeEventListener("change", onBreakpoint);
       document.body.style.overflow = "";
+      openButton?.focus({ preventScroll: true });
     };
   }, [menuOpen]);
 
@@ -70,10 +76,12 @@ export function Nav() {
             <ThemeToggle theme={theme} onToggle={toggle} />
 
             <button
+              ref={openButtonRef}
               type="button"
               onClick={() => setMenuOpen(true)}
               aria-label="Open menu"
               aria-expanded={menuOpen}
+              aria-controls="mobile-menu"
               className="text-ink transition-colors duration-200 hover:text-accent md:hidden"
             >
               <MenuIcon />
@@ -82,20 +90,25 @@ export function Nav() {
         </div>
       </nav>
 
-      {/* Mobile sheet — the artifact simply hides its links below 720px, but a
-          standalone site still needs a way to reach the sections. */}
+      {/* Mobile sheet — the inline links are hidden below md (768px), so this is
+          how small screens reach the sections. `inert` removes the closed sheet
+          from the tab order and the accessibility tree in one go. */}
       <div
+        id="mobile-menu"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Menu"
+        inert={!menuOpen}
         className={`fixed inset-0 z-[70] flex flex-col items-center justify-center gap-8 bg-ground transition-opacity duration-300 md:hidden ${
           menuOpen ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
         }`}
-        aria-hidden={!menuOpen}
       >
         <button
+          ref={closeButtonRef}
           type="button"
           onClick={() => setMenuOpen(false)}
           aria-label="Close menu"
           className="absolute right-6 top-5 text-ink transition-colors duration-200 hover:text-accent"
-          tabIndex={menuOpen ? 0 : -1}
         >
           <CloseIcon />
         </button>
@@ -105,7 +118,6 @@ export function Nav() {
             key={id}
             href={`#${id}`}
             onClick={() => setMenuOpen(false)}
-            tabIndex={menuOpen ? 0 : -1}
             className="text-3xl font-bold tracking-[-.02em] no-underline transition-colors duration-200 hover:text-accent [font-stretch:110%]"
           >
             {label}
@@ -115,7 +127,6 @@ export function Nav() {
         <a
           href={`mailto:${site.email}`}
           onClick={() => setMenuOpen(false)}
-          tabIndex={menuOpen ? 0 : -1}
           className="mono mt-4 text-ink normal-case tracking-[.015em] no-underline"
         >
           {site.email}

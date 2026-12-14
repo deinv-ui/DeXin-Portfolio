@@ -23,7 +23,7 @@ function legacyCopy(text: string): boolean {
   document.body.appendChild(field);
   field.select();
 
-  let ok = false;
+  let ok: boolean;
   try {
     ok = document.execCommand("copy");
   } catch {

@@ -1,20 +1,21 @@
 import { useEffect } from "react";
-import { useToastStore } from "../../stores/toastStore";
+import { useToastStore, type ToastType } from "../../stores/toastStore";
 
-const accents: Record<string, string> = {
+const accents: Record<ToastType, string> = {
   success: "border-jade text-jade",
   error: "border-brass text-brass",
   info: "border-accent text-accent",
 };
 
 export function Toast() {
-  const { message, type, visible, hideToast } = useToastStore();
+  const { message, type, visible, id, hideToast } = useToastStore();
 
+  /* `id` changes on every showToast, so a repeat message gets a full timer. */
   useEffect(() => {
     if (!visible) return;
     const timer = window.setTimeout(hideToast, 3600);
     return () => window.clearTimeout(timer);
-  }, [visible, hideToast]);
+  }, [visible, id, hideToast]);
 
   return (
     <div

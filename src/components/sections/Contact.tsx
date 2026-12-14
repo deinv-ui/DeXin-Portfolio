@@ -133,6 +133,17 @@ function ContactForm() {
     <form ref={formRef} onSubmit={onSubmit} className="mt-12 border border-rule bg-panel p-[clamp(1.25rem,2.5vw,1.75rem)]">
       <p className="mono mb-5 border-b border-rule pb-[.85rem]">Or send it straight from here</p>
 
+      {/* Honeypot: hidden from people, filled in by bots. Formspree drops any
+          submission where `_gotcha` has a value. */}
+      <input
+        type="text"
+        name="_gotcha"
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+        className="hidden"
+      />
+
       <div className="flex flex-col gap-4">
         <Field name="name" label="Name" type="text" autoComplete="name" />
         <Field name="email" label="Email" type="email" autoComplete="email" />
@@ -143,7 +154,7 @@ function ContactForm() {
             name="message"
             rows={6}
             required
-            className="resize-y border border-rule bg-panel-hi px-3 py-[.7rem] text-[.9375rem] text-ink outline-none transition-colors duration-[180ms] placeholder:text-muted focus:border-accent"
+            className="resize-y border border-rule bg-panel-hi px-3 py-[.7rem] text-[.9375rem] text-ink outline-hidden transition-colors duration-[180ms] placeholder:text-muted focus:border-accent"
           />
         </label>
 
@@ -183,7 +194,7 @@ function Field({
         type={type}
         required
         autoComplete={autoComplete}
-        className="border border-rule bg-panel-hi px-3 py-[.7rem] text-[.9375rem] text-ink outline-none transition-colors duration-[180ms] placeholder:text-muted focus:border-accent"
+        className="border border-rule bg-panel-hi px-3 py-[.7rem] text-[.9375rem] text-ink outline-hidden transition-colors duration-[180ms] placeholder:text-muted focus:border-accent"
       />
     </label>
   );
