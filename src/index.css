@@ -1,11 +1,77 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+
+/* ============================================================
+   THEME — Tailwind v4 reads its design tokens from CSS. `inline`
+   makes each utility reference the runtime variable (e.g.
+   bg-panel → var(--panel)), so the dark palette below still
+   switches every utility without a `dark:` variant.
+   ============================================================ */
+@theme inline {
+  --color-ground: var(--ground);
+  --color-panel: var(--panel);
+  --color-panel-hi: var(--panel-hi);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-muted: var(--muted);
+  --color-rule: var(--rule);
+  --color-rule-soft: var(--rule-soft);
+  --color-accent: var(--accent);
+  --color-accent-on: var(--accent-on);
+  --color-accent-wash: var(--accent-wash);
+  --color-accent2: var(--accent-2);
+  --color-accent2-on: var(--accent-2-on);
+  --color-accent2-wash: var(--accent-2-wash);
+  --color-jade: var(--jade);
+  --color-brass: var(--brass);
+
+  --shadow-lift: var(--lift);
+  --shadow-lift-hi: var(--lift-hi);
+  --shadow-punk: var(--punk);
+  --shadow-punk-hover: var(--punk-hover);
+  --shadow-punk-sm: var(--punk-sm);
+
+  --spacing-nav: var(--nav-h);
+}
+
+@theme {
+  --font-display: "Archivo", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-prose: "Newsreader", "Iowan Old Style", Georgia, "Times New Roman", serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Layout-specific breakpoints; v4 sorts all breakpoints by width. */
+  --breakpoint-duo: 820px; /* stack cards go two-up */
+  --breakpoint-wide: 900px; /* project body splits caption from prose */
+  --breakpoint-spec: 940px; /* hero splits headline from the spec card */
+  --breakpoint-rail: 1080px; /* section rail gains its sticky gutter label */
+
+  --container-wrap: 1260px;
+  --container-measure: 63ch;
+  --container-deck: 50ch;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* v3 → v4 compatibility: v4 defaults borders to currentColor and buttons to
+   the default cursor. These keep the v3 look. */
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentColor);
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
 
 /* ============================================================
    TOKENS — light is the base; dark redefines the same names, so
-   components never need a `dark:` variant. tailwind.config.js
-   maps every one of these to a Tailwind colour.
+   components never need a `dark:` variant. The @theme block
+   above maps every one of these to a Tailwind colour.
    ============================================================ */
 @layer base {
   :root {
@@ -101,7 +167,7 @@
     margin: 0;
     background: var(--ground);
     color: var(--ink);
-    font-family: theme("fontFamily.display");
+    font-family: var(--font-display);
     font-size: 16px;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
@@ -143,7 +209,7 @@
    ============================================================ */
 @layer components {
   .mono {
-    font-family: theme("fontFamily.mono");
+    font-family: var(--font-mono);
     font-size: 0.6875rem;
     font-weight: 400;
     letter-spacing: 0.13em;
@@ -153,7 +219,7 @@
   }
 
   .prose {
-    font-family: theme("fontFamily.prose");
+    font-family: var(--font-prose);
     font-optical-sizing: auto;
     font-size: 1.0625rem;
     line-height: 1.62;

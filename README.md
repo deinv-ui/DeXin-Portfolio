@@ -1,16 +1,20 @@
 # DeXin Portfolio
 
 Personal portfolio of **Tan De Xin**, front-end developer.
-React 18 + TypeScript + Vite + Tailwind CSS.
+React 19 + TypeScript 6 + Vite 8 + Tailwind CSS 4.
+
+Requires Node.js 20.19+ or 22.12+. Uses Yarn 4, pinned in `.yarn/releases/`, so
+any globally installed `yarn` (even 1.x) runs the right version.
 
 ## Running it
 
 ```bash
-npm install
-npm run dev        # dev server
-npm run build      # typecheck, then production build to dist/
-npm run preview    # serve the production build
-npm run typecheck  # tsc --noEmit
+yarn               # install dependencies
+yarn dev           # dev server
+yarn build         # typecheck, then production build to dist/
+yarn preview       # serve the production build
+yarn typecheck     # tsc --noEmit
+yarn lint          # eslint
 ```
 
 ## Design system
@@ -19,7 +23,7 @@ Every colour is a CSS custom property declared in [`src/index.css`](src/index.cs
 Light is the base palette; the dark palette redefines the same variable names
 under both `prefers-color-scheme: dark` and `[data-theme="dark"]`.
 
-`tailwind.config.js` maps each token to a Tailwind colour (`bg-panel`,
+The `@theme inline` block at the top of `src/index.css` maps each token to a Tailwind colour (`bg-panel`,
 `text-ink`, `border-rule`, …), so **components never need a `dark:` variant** —
 switching the theme swaps the variables underneath them.
 
@@ -30,8 +34,8 @@ Theme resolution order:
 2. With no stored choice, the OS preference wins and keeps winning.
 3. The nav toggle pins a theme to `localStorage`.
 
-Four breakpoints beyond the Tailwind defaults are declared in `theme.screens`
-(in ascending order, so they sort correctly into the cascade):
+Four breakpoints beyond the Tailwind defaults are declared as `--breakpoint-*`
+variables in the `@theme` block (Tailwind 4 sorts all breakpoints by width):
 
 | Screen | Width  | What it does                              |
 | ------ | ------ | ----------------------------------------- |
@@ -51,9 +55,9 @@ src/
     skills.ts             skill groups and meter levels
   components/
     layout/               Nav, Footer, Wrap, Section (the gutter rail)
-    sections/             Hero, ViewportRuler, Work, Stack, Contact
+    sections/             Hero, Work, Stack, Contact
     ui/                   Button, Chip, Meter, Reveal, Toast
-  hooks/                  useReveal, useActiveSection, useViewportWidth, useTheme
+  hooks/                  useReveal, useActiveSection, useTheme
   lib/                    clipboard, motion
   stores/toastStore.ts    zustand store for form feedback
 ```
@@ -69,9 +73,12 @@ Editing content means editing `src/data/` — the components read from it.
   region, and falls back to `execCommand` where the async Clipboard API is
   blocked.
 - Project screenshots have alt text describing the screen, not the product name.
+- The mobile menu is a modal dialog: focus moves into it on open and back to
+  the trigger on close, and it is `inert` while closed.
 
 ## Contact form
 
 Posts to Formspree (`FORM_ENDPOINT` in
 [`src/components/sections/Contact.tsx`](src/components/sections/Contact.tsx))
-and reports through the toast store.
+and reports through the toast store. A hidden `_gotcha` honeypot field lets
+Formspree drop bot submissions.
